@@ -7,7 +7,6 @@ Le projet comprend une interface graphique conçue à partir d'un mockup, une s�
 ## Aperçu
 
 ![Écran d'accueil de DinnerPlan](captures/01-accueil.png)
-
 ## Fonctionnalités
 
 - **Création d'événements** à domicile ou au restaurant.
