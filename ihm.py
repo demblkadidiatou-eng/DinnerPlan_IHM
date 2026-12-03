@@ -4,8 +4,9 @@
 import calendar
 # Bibliothèque Tkinter utilisée pour construire les fenêtres et les widgets.
 import tkinter as tk
-# Permet d'ouvrir des liens web dans le navigateur.
-import webbrowser
+import os
+import subprocess
+import sys
 from datetime import date
 # Widgets Tkinter supplémentaires : fichiers, alertes et listes déroulantes.
 from tkinter import filedialog, messagebox, ttk
@@ -35,7 +36,7 @@ class Theme:
     LAVENDER = ("#E1D5E7", "#D2C0DB", "#9673A6")   # événement à domicile
     PEACH = ("#FFE6CC", "#FFD6AD", "#D79B00")      # événement au restaurant
     BLUE = ("#DAE8FC", "#C4D9F6", "#6C8EBF")       # invitations
-    FOOD = ("#CCCCFF", "#B8B8F5", "#6E6EB5")
+    FOODS = ("#CCCCFF", "#B8B8F5", "#6E6EB5")
     DRINKS = ("#CCFFFF", "#B3F2F2", "#4FA9A9")
     SNACKS = LAVENDER
     GREY = ("#F5F5F5", "#E8E8E8", "#9A9A9A")
@@ -43,9 +44,9 @@ class Theme:
     DARK = (BLACK, BLACK_HOVER, BLACK)
 
 
-# ----------------------------------------------------------------------------
+
 # Widgets personnalisés
-# ----------------------------------------------------------------------------
+
 def rounded_points(x1, y1, x2, y2, r):
     """Points d'un rectangle arrondi (à utiliser avec smooth=True).
 
@@ -412,11 +413,11 @@ class ScrollFrame(tk.Frame):
                     ScrollFrame._instances.remove(sf)
 
 
-# ----------------------------------------------------------------------------
+
 # Application
-# ----------------------------------------------------------------------------
+
 class DinnerPlanUI:
-    # Dimensions adaptees a un telephone mobile, afin d'eviter une fenetre trop longue.
+    # Dimensions adaptees a un telephone mobile.
     WIDTH, HEIGHT = 400, 620
 
     def __init__(self, root, controller):
@@ -424,6 +425,7 @@ class DinnerPlanUI:
         self.root = root
         self.controller = controller
         self.body = None
+        self._recipe_browser = None
         # Configuration principale de la fenêtre.
         root.title("DinnerPlan")
         x = max(0, (root.winfo_screenwidth() - self.WIDTH) // 2)
@@ -433,7 +435,7 @@ class DinnerPlanUI:
         self._setup_style()
         self.show_home()
 
-    # -- briques communes ----------------------------------------------------
+    #  briques communes 
     def _setup_style(self):
         style = ttk.Style()
         try:
@@ -456,7 +458,7 @@ class DinnerPlanUI:
         self.root.configure(bg=Theme.BG)
 
     def page(self, title, back=None):
-        """En-tête du mockup : flèche ronde + titre. Renvoie la zone d'icônes à droite."""
+        
         self.clear()
         # Les frames suivants sont reconstruits sur une nouvelle page.
         header = tk.Frame(self.root, bg=Theme.BG)
@@ -477,6 +479,38 @@ class DinnerPlanUI:
                          size=26, bg=Theme.BG)
         btn.place(relx=1.0, rely=1.0, x=-14, y=-14, anchor="se")
 
+    def open_recipe_site(self, url):
+        """Ouvre un site de recettes et restaure DinnerPlan à la fermeture."""
+        browser_script = os.path.join(os.path.dirname(__file__), "browser_window.py")
+        try:
+            self._recipe_browser = subprocess.Popen([sys.executable, browser_script, url])
+        except OSError as error:
+            messagebox.showerror("Site de recettes", f"Impossible d'ouvrir le site.\n{error}")
+            return
+
+        self.root.withdraw()
+        self.root.after(250, self._check_recipe_browser)
+
+    def _check_recipe_browser(self):
+        if self._recipe_browser is None:
+            return
+
+        return_code = self._recipe_browser.poll()
+        if return_code is None:
+            self.root.after(250, self._check_recipe_browser)
+            return
+
+        self._recipe_browser = None
+        self.root.deiconify()
+        self.root.lift()
+        self.root.focus_force()
+        if return_code:
+            messagebox.showerror(
+                "Site de recettes",
+                "La fenêtre web n'a pas pu s'ouvrir. Vérifie que les dépendances "
+                "sont installées avec « pip install -r requirements.txt »."
+            )
+
     @staticmethod
     def make_card(parent, accent):
         """Cadre blanc avec fin contour et bandeau de couleur en haut."""
@@ -488,7 +522,7 @@ class DinnerPlanUI:
         content.pack(fill="both", expand=True, padx=16, pady=14)
         return outer, content
 
-    # -- page 1 : accueil -----------------------------------------------------
+    #  page 1 : accuil 
     def show_home(self):
         """Affiche la page d'accueil et les principales actions."""
         self.clear()
@@ -500,8 +534,8 @@ class DinnerPlanUI:
                       radius=18, font=(FONT, 10, "bold")).pack(side="right")
         tk.Label(self.root, text="Welcome", font=(FONT, 24), bg=Theme.BG,
                  fg=Theme.TEXT).pack(pady=(34, 0))
-        tk.Label(self.root, text="to", font=(FONT, 13), bg=Theme.BG,
-                 fg=Theme.MUTED).pack()
+        tk.Label(self.root, text="to", font=(FONT, 24), bg=Theme.BG,
+                 fg=Theme.TEXT).pack()
         tk.Label(self.root, text="DinnerPlan", font=(FONT, 38, "bold"), bg=Theme.BG,
                  fg=Theme.NAVY).pack()
         if user:
@@ -517,7 +551,7 @@ class DinnerPlanUI:
             RoundedButton(menu, text, command, palette, width=320, height=58).pack(pady=9)
         self.help_button("Welcome to DinnerPlan. Create an event or view your invitations.")
 
-    # -- pages 2 et 3 : formulaire d'événement -----------------------------------
+    #  pages 2 et 3 : formulaire d'événement 
     def show_home_event(self):
         self._event_form("home")
 
@@ -597,7 +631,7 @@ class DinnerPlanUI:
         RoundedButton(self.body, "Back to home", self.show_home, Theme.GREY,
                       width=300, height=44, font=(FONT, 11, "bold")).pack(pady=4)
 
-    # -- page 7 : choix des invités ----------------------------------------------
+    #  page 7 : choix des invités 
     def show_guest_selection(self, invitation):
         """Permet de cocher les invités qui recevront l'invitation."""
         self.page("send invitation to:", back=lambda: self.show_invitation_confirmation(invitation))
@@ -676,7 +710,7 @@ class DinnerPlanUI:
         messagebox.showinfo("DinnerPlan", message)
         self.show_home()
 
-    # -- page 4 : liste des invitations ------------------------------------------
+    # -- page 4 : liste des invitations 
     def show_invitations(self):
         """Affiche la liste des invitations déjà enregistrées."""
         self.page("My next invitation", back=self.show_home)
@@ -697,7 +731,7 @@ class DinnerPlanUI:
                               ).pack(pady=7)
         self.help_button("Choose an invitation to prepare its meal.")
 
-    # -- page 5 : préparer le repas ----------------------------------------------
+    #  page 5 : préparer le repas 
     def show_prepare_meal(self, invitation):
         """Affiche les options pour préparer le menu d'une invitation."""
         actions = self.page("Prepare your meal", back=self.show_invitations)
@@ -716,7 +750,7 @@ class DinnerPlanUI:
 
         meal = invitation["meal"]
         for text, command, palette, kind in (
-                ("Food", self.show_food, Theme.FOOD, "recipes"),
+                ("Food", self.show_food, Theme.FOODS, "recipes"),
                 ("Drinks", self.show_drinks, Theme.DRINKS, "drinks"),
                 ("Snacks", self.show_snacks, Theme.SNACKS, "snacks")):
             n = len(meal[kind])
@@ -755,7 +789,7 @@ class DinnerPlanUI:
     # -- pages 8 et 9 : recettes, boissons, snacks ------------------------------
     def show_food(self, invitation, only=None):
         self._selection_screen(invitation, "Your Recipe", "recipes", self.controller.recipes,
-                               "select menu", "add your own recipe", Theme.FOOD, only)
+                               "select menu", "add your own recipe", Theme.FOODS, only)
 
     def show_drinks(self, invitation):
         self._selection_screen(invitation, "Your drinks", "drinks", self.controller.drinks,
@@ -802,10 +836,10 @@ class DinnerPlanUI:
             sites.pack(fill="x")
             for text, url in (("Marmiton", "https://www.marmiton.org/"),
                               ("750g", "https://www.750g.com/")):
-                RoundedButton(sites, text, lambda u=url: webbrowser.open_new_tab(u), Theme.FOOD,
+                RoundedButton(sites, text, lambda u=url: self.open_recipe_site(u), Theme.FOODS,
                               width=170, height=36, radius=12,
                               font=(FONT, 10, "bold")).pack(side="left", padx=(0, 8))
-            tk.Label(online, text="Après avoir choisi une recette, reviens ici et ajoute son nom ci-dessus.",
+            tk.Label(online, text="Ferme la fenêtre du site pour revenir ici, puis ajoute le nom de la recette.",
                      bg=Theme.BG, fg=Theme.MUTED, wraplength=340, justify="left",
                      font=(FONT, 8)).pack(anchor="w", pady=(4, 0))
 
