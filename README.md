@@ -122,4 +122,4 @@ Les captures de l'application sont disponibles dans [`captures/`](captures/). El
 
 ## Auteur
 
-Projet personnel de développement réalisé dans le cadre d'un parcours en informatique.
+Projet personnel de développement réalisé .
