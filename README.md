@@ -1,59 +1,126 @@
 # DinnerPlan
 
-DinnerPlan est une application de bureau Python qui aide à préparer une invitation et à composer le menu d'un événement. Elle propose une interface Tkinter, des vérifications sur les informations saisies et un accès aux sites de recettes .
+**DinnerPlan** est une application de bureau développée en Python avec Tkinter pour organiser des événements et préparer les repas associés. Elle permet de créer des invitations, de sélectionner les invités et de composer un menu adapté à chaque événement.
+
+Le projet comprend une interface graphique conçue à partir d'un mockup, une séparation entre l'interface et la logique de l'application, ainsi qu'une fenêtre dédiée à la consultation de sites de recettes.
+
+## Aperçu
+
+![Écran d'accueil de DinnerPlan](captures/01-accueil.png)
 
 ## Fonctionnalités
 
-- Créer un événement à domicile ou au restaurant.
-- Renseigner le nom, la date, l'heure, l'adresse, le nombre d'invités et un message.
-- Vérifier les champs obligatoires, le format de la date et de l'heure, et le nombre d'invités.
-- Consulter un récapitulatif de l'invitation et sélectionner les invités d'une liste de démonstration.
-- Choisir des recettes, des boissons et des snacks depuis des catalogues intégrés.
-- Rechercher une recette, ajouter ses propres éléments et retirer des éléments du menu.
-- Ouvrir Marmiton ou 750g dans une fenêtre web dédiée, puis retrouver DinnerPlan en fermant cette fenêtre.
-- Copier le récapitulatif du menu dans le presse-papiers ou l'enregistrer dans un fichier texte.
-- Utiliser l'écran de connexion de démonstration, qui vérifie les champs sans contacter de service externe.
+- **Création d'événements** à domicile ou au restaurant.
+- **Formulaire d'invitation** avec nom, date, heure, adresse, nombre d'invités et message.
+- **Validation des informations** : champs obligatoires, date et format de l'heure.
+- **Sélection des invités** avec sélection individuelle ou globale.
+- **Consultation des invitations** créées pendant la session.
+- **Préparation du menu** avec trois catégories : plats, boissons et accompagnements (*snacks*).
+- **Recherche dans le catalogue de recettes** intégré.
+- **Ajout et suppression d'éléments personnalisés** dans le menu.
+- **Consultation de sites de recettes** (Marmiton et 750g) dans une fenêtre séparée.
+- **Partage du menu** par copie dans le presse-papiers et **export du récapitulatif** dans un fichier texte.
+- **Formulaire de connexion** avec vérification des champs et du format de l'adresse e-mail.
 
-## Prérequis
+> **À savoir :** cette version est un prototype fonctionnel. Les invitations et les sélections sont conservées en mémoire pendant l'exécution ; elles ne sont pas enregistrées dans une base de données. Le formulaire de connexion vérifie les informations saisies, mais ne met pas en place une authentification avec compte ou serveur. La sélection des invités ne déclenche pas l'envoi réel d'e-mails.
 
-- Python 3 installé avec Tkinter.
-- Une connexion Internet pour consulter les sites de recettes.
-- La dépendance `pywebview` pour ouvrir les liens web.
+## Technologies utilisées
+
+- **Python 3**
+- **Tkinter / ttk** pour l'interface graphique
+- **pywebview** pour afficher les sites de recettes dans une fenêtre dédiée
+- **Modules standards Python** : `datetime`, `calendar`, `re`, `subprocess`, `tkinter`, etc.
+
+## Architecture du projet
+
+Le code est placé dans le dossier `src/` et réparti en quatre modules :
+
+| Fichier | Responsabilité |
+|---|---|
+| `main.py` | Point d'entrée : crée la fenêtre Tkinter et démarre l'application. |
+| `controller.py` | Logique métier, données, validation des invitations et gestion des sélections. |
+| `ihm.py` | Interface graphique, pages, composants visuels et interactions utilisateur. |
+| `browser_window.py` | Ouverture d'une fenêtre web dédiée à la consultation des sites de recettes. |
+
+Les documents de conception et les visuels sont séparés du code :
+
+```text
+DinnerPlan/
+├── README.md
+├── requirements.txt
+├── .gitignore
+├── src/
+│   ├── main.py
+│   ├── controller.py
+│   ├── ihm.py
+│   └── browser_window.py
+├── docs/
+│   └── mockup/
+│       └── Mockup_Drawio.pdf
+└── captures/
+    ├── Captures_ecran.pdf
+    ├── 01-accueil.png
+    ├── 02-creation-evenement-domicile.png
+    ├── ...
+    └── 10-connexion.png
+```
 
 ## Installation et lancement
 
-Depuis le dossier du projet, ouvrez un terminal et exécutez :
+### Prérequis
 
-```powershell
-python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -r requirements.txt
-python main.py
+- Python 3 installé.
+- Tkinter disponible avec l'installation de Python.
+- `pip` pour installer la dépendance externe.
+
+### 1. Récupérer le projet
+
+```bash
+git clone URL_DU_DEPOT
+cd DinnerPlan
 ```
 
-Le fichier `main.py` est le point d'entrée de l'application. Sous Windows, l'affichage des sites web par `pywebview` peut également nécessiter le runtime Microsoft Edge WebView2.
+### 2. Installer la dépendance
 
-## Utilisation
+```bash
+pip install -r requirements.txt
+```
 
-1. Lancez l'application avec `python main.py`.
-2. Depuis l'accueil, choisissez **Create an event at home** ou **Create an event at a restaurant**.
-3. Complétez les informations de l'événement, puis cliquez sur **Send my invitation**.
-4. Vérifiez le récapitulatif et choisissez les invités. La liste de démonstration est présélectionnée ; vous pouvez ajuster les cases avant de confirmer.
-5. Depuis la liste des invitations, ouvrez l'événement pour préparer son menu.
-6. Choisissez **Food**, **Drinks** ou **Snacks**. Pour ajouter un élément, sélectionnez-le dans la liste ou saisissez un nom personnalisé, puis utilisez **+**. Cliquez sur **Ok** pour enregistrer la sélection.
-7. Dans la rubrique Food, utilisez **Marmiton** ou **750g** pour consulter des idées. Fermez la fenêtre web pour revenir à DinnerPlan, puis ajoutez le nom de la recette.
-8. Depuis la préparation du menu, l'icône de partage copie le récapitulatif ; l'icône d'impression permet de l'enregistrer sous forme de fichier texte.
+### 3. Lancer l'application
 
-## Organisation du projet
+Depuis la racine du projet :
 
-| Fichier | Rôle |
-| --- | --- |
-| `main.py` | Point d'entrée : crée la fenêtre Tkinter, instancie l'application et démarre la boucle graphique. |
-| `ihm.py` | Interface graphique, composants visuels et navigation entre les écrans. |
-| `controller.py` | Données de démonstration, validations et logique métier. |
-| `browser_window.py` | Lance la fenêtre web utilisée pour les sites de recettes. |
-| `requirements.txt` | Dépendances Python nécessaires. |
+```bash
+python src/main.py
+```
 
-## À savoir
+## Mockup et captures d'écran
 
-Cette version est une démonstration locale : les invitations, les choix d'invités et les menus restent en mémoire et ne sont pas conservés après la fermeture de l'application. Le bouton d'envoi affiche une confirmation, mais aucun courriel ou message n'est transmis. L'écran de connexion ne vérifie pas de compte auprès d'un serveur.
+Le mockup initial est disponible dans [`docs/mockup/`](docs/mockup/Mockup_Drawio.pdf). Il présente la conception des principaux écrans avant leur réalisation.
+
+Les captures de l'application sont disponibles dans [`captures/`](captures/). Elles sont fournies individuellement au format PNG pour être consultées facilement sur GitHub, ainsi que regroupées dans un document PDF.
+
+### Quelques écrans
+
+| Accueil | Création d'événement |
+|---|---|
+| ![Accueil](captures/01-accueil.png) | ![Création d'événement](captures/02-creation-evenement-domicile.png) |
+
+| Sélection des invités | Préparation du repas |
+|---|---|
+| ![Sélection des invités](captures/04-selection-invites.png) | ![Préparation du repas](captures/08-preparation-repas.png) |
+
+| Sélection des recettes | Connexion |
+|---|---|
+| ![Recettes](captures/09-selection-recettes.png) | ![Connexion](captures/10-connexion.png) |
+
+## Pistes d'évolution
+
+- Persister les invitations et les menus entre deux lancements.
+- Mettre en place une véritable gestion des comptes et de l'authentification.
+- Ajouter l'envoi réel des invitations par e-mail.
+- Enrichir le catalogue de recettes et les informations nutritionnelles.
+
+## Auteur
+
+Projet personnel de développement réalisé dans le cadre d'un parcours en informatique.
